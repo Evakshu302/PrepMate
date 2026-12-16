@@ -8,6 +8,7 @@ export default {
         brand: {
           50: '#EEF2FF',
           100: '#E0E7FF',
+          400: '#818CF8',
           500: '#6366F1',
           600: '#4F46E5',
           700: '#4338CA',
@@ -17,7 +18,7 @@ export default {
         danger: { 50: '#FEF2F2', 500: '#EF4444', 600: '#DC2626', 700: '#B91C1C' },
       },
       fontFamily: {
-        sans: ['Inter', 'ui-sans-system', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
         card: '0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.06)',
