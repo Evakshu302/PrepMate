@@ -9,7 +9,6 @@ import {
   Map,
   MessagesSquare,
   Shield,
-  User,
 } from 'lucide-react';
 import PlaceholderPage from '../../components/common/PlaceholderPage';
 
@@ -111,17 +110,6 @@ export function MockInterviewsPage() {
       title="Mock Interviews"
       description="Schedule mock interviews and review feedback here. This module arrives in Phase 14."
       phaseLabel="Phase 14"
-    />
-  );
-}
-
-export function ProfilePage() {
-  return (
-    <PlaceholderPage
-      icon={User}
-      title="Your Profile"
-      description="Profile settings arrive alongside authentication in Phase 4."
-      phaseLabel="Phase 4"
     />
   );
 }

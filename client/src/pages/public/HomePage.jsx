@@ -20,42 +20,42 @@ const features = [
     title: 'DSA Practice',
     description: 'Topic-wise problems with an online editor and instant verdicts.',
     to: '/dsa',
-    phase: 'Phase 7',
+    status: 'Coming soon',
   },
   {
     icon: BookOpen,
     title: 'Core CS Preparation',
     description: 'OS, DBMS, Networks and more — with MCQs and explanations.',
     to: '/subjects',
-    phase: 'Phase 9',
+    status: 'Coming soon',
   },
   {
     icon: Building2,
     title: 'Company Preparation',
     description: 'Company-specific questions and real interview experiences.',
     to: '/companies',
-    phase: 'Phase 10',
+    status: 'Coming soon',
   },
   {
     icon: Map,
     title: 'Preparation Roadmaps',
     description: 'Step-by-step paths from basics to interview-ready.',
     to: '/roadmaps',
-    phase: 'Phase 12',
+    status: 'Coming soon',
   },
   {
     icon: BarChart3,
     title: 'Progress Analytics',
     description: 'Track solved counts, streaks, and topic-wise strength.',
     to: '/progress',
-    phase: 'Phase 13',
+    status: 'Coming soon',
   },
   {
     icon: MessagesSquare,
     title: 'Mock Interviews',
     description: 'Schedule practice interviews and review structured feedback.',
     to: '/mock-interviews',
-    phase: 'Phase 14',
+    status: 'Coming soon',
   },
 ];
 
@@ -70,7 +70,7 @@ export default function HomePage() {
       <section className="mx-auto max-w-6xl px-4 pb-16 pt-16 text-center sm:px-6 sm:pt-24">
         <Badge tone="primary">Interview & placement preparation</Badge>
         <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-extrabold tracking-tight sm:text-5xl">
-          Solve. Practice. <span className="text-brand-600 dark:text-brand-500">Get placed.</span>
+          Solve. Practice. <span className="text-brand-600 dark:text-brand-400">Get placed.</span>
         </h1>
         <p className="mx-auto mt-5 max-w-2xl text-lg text-slate-500 dark:text-slate-400">
           PrepMate brings DSA practice with a real code editor, core CS revision, company-specific prep, and progress
@@ -80,13 +80,15 @@ export default function HomePage() {
           <Button size="lg" to={primaryCta.to}>
             {primaryCta.label} <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Button>
-          <Button size="lg" variant="secondary" to="/ui-preview">
-            View design system
-          </Button>
+          {import.meta.env.DEV && (
+            <Button size="lg" variant="secondary" to="/ui-preview">
+              View design system
+            </Button>
+          )}
         </div>
-        <p className="mt-4 inline-flex items-center gap-1.5 text-sm text-slate-400 dark:text-slate-500">
+        <p className="mt-4 inline-flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400">
           <Bookmark className="h-4 w-4" aria-hidden="true" />
-          Routing and layouts are live (Phase 3) — modules arrive phase by phase.
+          Free account includes progress tracking, bookmarks, and roadmaps as modules roll out.
         </p>
       </section>
 
@@ -100,7 +102,7 @@ export default function HomePage() {
           </div>
 
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {features.map(({ icon: Icon, title, description, to, phase }) => (
+            {features.map(({ icon: Icon, title, description, to, status }) => (
               <Link key={to} to={to} className="group">
                 <Card className="h-full transition-shadow group-hover:shadow-popover">
                   <CardHeader>
@@ -108,7 +110,7 @@ export default function HomePage() {
                       <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-600/15 dark:text-brand-100">
                         <Icon className="h-5 w-5" aria-hidden="true" />
                       </span>
-                      <Badge tone="gray" size="sm">{phase}</Badge>
+                      <Badge tone="gray" size="sm">{status}</Badge>
                     </div>
                     <CardTitle className="mt-3">{title}</CardTitle>
                   </CardHeader>
