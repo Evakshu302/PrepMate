@@ -7,7 +7,7 @@ import Button from '../ui/Button';
 const linkClasses = ({ isActive }) =>
   `rounded-md px-3 py-2 text-sm font-medium transition-colors ${
     isActive
-      ? 'text-brand-700 dark:text-brand-100'
+      ? 'text-brand-700 dark:text-brand-400'
       : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
   }`;
 
@@ -16,8 +16,8 @@ export default function Navbar({ onMenuClick }) {
   const { isAuthenticated, user, logout } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     navigate('/login');
   };
 
@@ -49,30 +49,32 @@ export default function Navbar({ onMenuClick }) {
           <span className="text-lg font-bold tracking-tight">PrepMate</span>
         </Link>
 
-        <nav aria-label="Primary" className="ml-6 hidden items-center gap-1 md:flex">
-          <NavLink to="/" end className={linkClasses}>
-            Home
-          </NavLink>
-          {isAuthenticated && (
-            <>
-              <NavLink to="/dashboard" className={linkClasses}>
-                Dashboard
-              </NavLink>
-              <NavLink to="/dsa" className={linkClasses}>
-                DSA
-              </NavLink>
-              <NavLink to="/subjects" className={linkClasses}>
-                Core CS
-              </NavLink>
-              <NavLink to="/companies" className={linkClasses}>
-                Companies
-              </NavLink>
-              <NavLink to="/roadmaps" className={linkClasses}>
-                Roadmaps
-              </NavLink>
-            </>
-          )}
-        </nav>
+        {!onMenuClick && (
+          <nav aria-label="Primary" className="ml-6 hidden items-center gap-1 md:flex">
+            <NavLink to="/" end className={linkClasses}>
+              Home
+            </NavLink>
+            {isAuthenticated && (
+              <>
+                <NavLink to="/dashboard" className={linkClasses}>
+                  Dashboard
+                </NavLink>
+                <NavLink to="/dsa" className={linkClasses}>
+                  DSA
+                </NavLink>
+                <NavLink to="/subjects" className={linkClasses}>
+                  Core CS
+                </NavLink>
+                <NavLink to="/companies" className={linkClasses}>
+                  Companies
+                </NavLink>
+                <NavLink to="/roadmaps" className={linkClasses}>
+                  Roadmaps
+                </NavLink>
+              </>
+            )}
+          </nav>
+        )}
 
         <div className="ml-auto flex items-center gap-2">
           <button
@@ -93,8 +95,9 @@ export default function Navbar({ onMenuClick }) {
               >
                 {initials ?? <User className="h-5 w-5" aria-hidden="true" />}
               </Link>
-              <Button variant="ghost" size="sm" onClick={handleLogout} className="hidden sm:inline-flex">
-                <LogOut className="h-4 w-4" aria-hidden="true" /> Logout
+              <Button variant="ghost" size="sm" onClick={handleLogout} aria-label="Logout">
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden sm:inline">Logout</span>
               </Button>
             </>
           ) : (

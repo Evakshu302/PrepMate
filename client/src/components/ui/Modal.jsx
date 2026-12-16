@@ -1,26 +1,49 @@
 import { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export default function Modal({ open, onClose, title, description, children, footer }) {
   const closeRef = useRef(null);
+  const dialogRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return undefined;
 
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     closeRef.current?.focus();
 
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') {
+        onCloseRef.current?.();
+        return;
+      }
+      if (event.key !== 'Tab' || !dialogRef.current) return;
+      const focusable = Array.from(dialogRef.current.querySelectorAll(FOCUSABLE_SELECTOR));
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener('keydown', handleKeyDown);
 
     return () => {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener('keydown', handleKeyDown);
+      previousFocus?.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
@@ -33,12 +56,13 @@ export default function Modal({ open, onClose, title, description, children, foo
         className="animate-fade-in absolute inset-0 bg-slate-950/50"
       />
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
-        className="animate-zoom-in relative w-full max-w-md rounded-xl bg-white shadow-popover dark:bg-slate-900"
+        className="animate-zoom-in relative flex max-h-[90vh] w-full max-w-md flex-col rounded-xl bg-white shadow-popover dark:bg-slate-900"
       >
-        <div className="flex items-start justify-between gap-4 px-5 pt-5">
+        <div className="flex shrink-0 items-start justify-between gap-4 px-5 pt-5">
           <div>
             <h2 id="modal-title" className="text-lg font-semibold text-slate-900 dark:text-slate-100">
               {title}
@@ -56,10 +80,10 @@ export default function Modal({ open, onClose, title, description, children, foo
           </button>
         </div>
 
-        {children && <div className="px-5 py-4 text-sm text-slate-600 dark:text-slate-300">{children}</div>}
+        {children && <div className="overflow-y-auto px-5 py-4 text-sm text-slate-600 dark:text-slate-300">{children}</div>}
 
         {footer && (
-          <div className="flex justify-end gap-2 border-t border-slate-100 px-5 py-4 dark:border-slate-800">{footer}</div>
+          <div className="flex shrink-0 justify-end gap-2 border-t border-slate-100 px-5 py-4 dark:border-slate-800">{footer}</div>
         )}
       </div>
     </div>

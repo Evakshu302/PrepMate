@@ -16,13 +16,15 @@ export default function Footer() {
         </div>
 
         <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-slate-500 dark:text-slate-400">
-          <Link to="/" className="hover:text-brand-600 dark:hover:text-brand-100">Home</Link>
-          <Link to="/ui-preview" className="hover:text-brand-600 dark:hover:text-brand-100">Design system</Link>
-          <Link to="/login" className="hover:text-brand-600 dark:hover:text-brand-100">Log in</Link>
-          <Link to="/register" className="hover:text-brand-600 dark:hover:text-brand-100">Register</Link>
+          <Link to="/" className="hover:text-brand-600 dark:hover:text-brand-400">Home</Link>
+          {import.meta.env.DEV && (
+            <Link to="/ui-preview" className="hover:text-brand-600 dark:hover:text-brand-400">Design system</Link>
+          )}
+          <Link to="/login" className="hover:text-brand-600 dark:hover:text-brand-400">Log in</Link>
+          <Link to="/register" className="hover:text-brand-600 dark:hover:text-brand-400">Register</Link>
         </nav>
 
-        <p className="text-xs text-slate-400 dark:text-slate-500">© {new Date().getFullYear()} PrepMate</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">© {new Date().getFullYear()} PrepMate</p>
       </div>
     </footer>
   );

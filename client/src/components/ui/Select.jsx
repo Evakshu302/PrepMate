@@ -1,19 +1,12 @@
-import { forwardRef, useId } from 'react';
+import { forwardRef } from 'react';
 import { ChevronDown } from 'lucide-react';
+import FormField, { useFieldIds } from './FormField';
 
 const Select = forwardRef(({ id, label, error, hint, children, className = '', ...props }, ref) => {
-  const autoId = useId();
-  const fieldId = id ?? autoId;
-  const hintId = `${fieldId}-hint`;
-  const errorId = `${fieldId}-error`;
+  const { fieldId, hintId, errorId } = useFieldIds(id);
 
   return (
-    <div className="w-full">
-      {label && (
-        <label htmlFor={fieldId} className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
-          {label}
-        </label>
-      )}
+    <FormField fieldId={fieldId} label={label} error={error} hint={hint} hintId={hintId} errorId={errorId}>
       <div className="relative">
         <select
           ref={ref}
@@ -32,16 +25,7 @@ const Select = forwardRef(({ id, label, error, hint, children, className = '', .
           aria-hidden="true"
         />
       </div>
-      {error ? (
-        <p id={errorId} role="alert" className="mt-1.5 text-sm text-danger-600 dark:text-danger-500">
-          {error}
-        </p>
-      ) : hint ? (
-        <p id={hintId} className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
-          {hint}
-        </p>
-      ) : null}
-    </div>
+    </FormField>
   );
 });
 

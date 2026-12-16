@@ -20,7 +20,7 @@ const sizes = {
 const Button = forwardRef(
   ({ variant = 'primary', size = 'md', loading = false, fullWidth = false, className = '', to, children, ...props }, ref) => {
     const classes = [
-      'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors',
+      'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-colors',
       'disabled:cursor-not-allowed disabled:opacity-60',
       variants[variant],
       sizes[size],
@@ -28,7 +28,7 @@ const Button = forwardRef(
       className,
     ].join(' ');
 
-    if (to) {
+    if (to && !loading && !props.disabled) {
       return (
         <Link ref={ref} to={to} className={classes} {...props}>
           {children}
@@ -37,7 +37,7 @@ const Button = forwardRef(
     }
 
     return (
-      <button ref={ref} disabled={loading || props.disabled} className={classes} {...props}>
+      <button ref={ref} type={props.type ?? (to ? 'button' : undefined)} disabled={loading || props.disabled} className={classes} {...props}>
         {loading && <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />}
         {children}
       </button>

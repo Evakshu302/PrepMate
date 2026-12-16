@@ -21,6 +21,7 @@ import Spinner from '../components/common/Spinner';
 import Skeleton from '../components/common/Skeleton';
 import EmptyState from '../components/common/EmptyState';
 import ErrorState from '../components/common/ErrorState';
+import { validateEmail } from '../utils/validators';
 
 const colorSwatches = [
   { name: 'Brand primary', token: 'brand-600', hex: '#4F46E5' },
@@ -66,8 +67,8 @@ export default function UiPreview() {
     event.preventDefault();
     const nextErrors = {};
     if (!form.name.trim()) nextErrors.name = 'Name is required.';
-    if (!form.email.trim()) nextErrors.email = 'Email is required.';
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) nextErrors.email = 'Enter a valid email address.';
+    const emailErr = validateEmail(form.email);
+    if (emailErr) nextErrors.email = emailErr;
     if (!form.topic) nextErrors.topic = 'Please choose a topic.';
 
     setErrors(nextErrors);
@@ -263,10 +264,11 @@ export default function UiPreview() {
         <div className="grid gap-6 lg:grid-cols-2">
           <Section title="Alerts & modal" description="Dismissible alerts and an accessible dialog (Esc or backdrop closes it).">
             <div className="space-y-3">
-              <Alert tone="success" title="Well done" onClose={() => setAlertVisible(false)}>
-                {alertVisible ? 'You solved 3 questions today. Keep the streak going.' : ''}
-              </Alert>
-              {!alertVisible && (
+              {alertVisible ? (
+                <Alert tone="success" title="Well done" onClose={() => setAlertVisible(false)}>
+                  You solved 3 questions today. Keep the streak going.
+                </Alert>
+              ) : (
                 <Button size="sm" variant="secondary" onClick={() => setAlertVisible(true)}>
                   Show alert again
                 </Button>
@@ -325,7 +327,7 @@ export default function UiPreview() {
           </Section>
         </div>
 
-        <p className="pb-4 text-center text-sm text-slate-400 dark:text-slate-500">
+        <p className="pb-4 text-center text-sm text-slate-500 dark:text-slate-400">
           PrepMate · Phase 2 design system · Theme: {theme} (toggle in the header — your choice is saved)
         </p>
       </main>
