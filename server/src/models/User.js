@@ -46,6 +46,9 @@ const userSchema = new mongoose.Schema(
       default: 'student',
     },
     isEmailVerified: { type: Boolean, default: false },
+    avatar: { type: String, trim: true, maxlength: [500, 'Avatar URL must be at most 500 characters'] },
+    skills: { type: [String], default: [] },
+    targetCompanies: { type: [String], default: [] },
     passwordResetTokenHash: { type: String, index: true, select: false },
     passwordResetExpiresAt: { type: Date, select: false },
     sessions: { type: [sessionSchema], select: false, default: [] },
@@ -68,6 +71,7 @@ const userSchema = new mongoose.Schema(
   },
 );
 
+userSchema.index({ role: 1 });
 userSchema.index({ 'sessions.tokenHash': 1 });
 userSchema.index({ 'sessions.previousTokenHash': 1 });
 
@@ -95,6 +99,9 @@ userSchema.methods.toPublicJSON = function toPublicJSON() {
     email: this.email,
     role: this.role,
     isEmailVerified: this.isEmailVerified,
+    avatar: this.avatar ?? null,
+    skills: this.skills ?? [],
+    targetCompanies: this.targetCompanies ?? [],
     lastLoginAt: this.lastLoginAt ?? null,
     createdAt: this.createdAt,
     updatedAt: this.updatedAt,
