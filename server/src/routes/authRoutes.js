@@ -1,28 +1,11 @@
 import { Router } from 'express';
-import rateLimit from 'express-rate-limit';
-import { config } from '../config/env.js';
 import * as authController from '../controllers/authController.js';
 import { protect } from '../middleware/auth.js';
+import { authLimiter, refreshLimiter } from '../middleware/rateLimiter.js';
 import { validateBody } from '../middleware/validate.js';
 import { isValidEmail, normalizeEmail, validatePassword } from '../utils/validators.js';
 
 const router = Router();
-
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: config.env === 'test' ? 200 : 20,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { success: false, error: { code: 'TOO_MANY_REQUESTS', message: 'Too many attempts. Please try again later.' } },
-});
-
-const refreshLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: config.env === 'test' ? 200 : 60,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { success: false, error: { code: 'TOO_MANY_REQUESTS', message: 'Too many attempts. Please try again later.' } },
-});
 
 function validateRegister(body) {
   const name = typeof body.name === 'string' ? body.name.trim() : '';
