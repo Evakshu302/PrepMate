@@ -33,6 +33,16 @@ export const config = {
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean),
+  judge0: {
+    apiUrl: (process.env.JUDGE0_API_URL || 'https://ce.judge0.com').replace(/\/+$/, ''),
+    apiKey: process.env.JUDGE0_API_KEY || '',
+    apiHost: process.env.JUDGE0_API_HOST || '',
+    authToken: process.env.JUDGE0_AUTH_TOKEN || '',
+    timeoutMs: Number(process.env.JUDGE0_TIMEOUT_MS || 20000),
+    cppLanguageId: Number(process.env.JUDGE0_CPP_ID || 105),
+    javaLanguageId: Number(process.env.JUDGE0_JAVA_ID || 91),
+    pythonLanguageId: Number(process.env.JUDGE0_PYTHON_ID || 100),
+  },
 };
 
 export function validateConfig() {

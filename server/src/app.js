@@ -10,6 +10,8 @@ import activityRoutes from './routes/activityRoutes.js';
 import topicRoutes from './routes/topicRoutes.js';
 import questionRoutes from './routes/questionRoutes.js';
 import subjectRoutes from './routes/subjectRoutes.js';
+import executeRoutes from './routes/executeRoutes.js';
+import submissionRoutes from './routes/submissionRoutes.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 import { mongoSanitize } from './middleware/sanitize.js';
 import { apiLimiter } from './middleware/rateLimiter.js';
@@ -49,6 +51,8 @@ export function createApp() {
   app.use('/api/v1/topics', topicRoutes);
   app.use('/api/v1/questions', questionRoutes);
   app.use('/api/v1/subjects', subjectRoutes);
+  app.use('/api/v1/execute', executeRoutes);
+  app.use('/api/v1/submissions', submissionRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

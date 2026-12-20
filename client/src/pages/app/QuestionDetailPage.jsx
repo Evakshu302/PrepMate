@@ -3,13 +3,13 @@ import { useParams } from 'react-router-dom';
 import { ArrowLeft, Code2, Lightbulb } from 'lucide-react';
 import { questionsApi } from '../../api/questions';
 import { getApiErrorMessage } from '../../api/auth';
-import Alert from '../../components/ui/Alert';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/Card';
 import EmptyState from '../../components/common/EmptyState';
 import ErrorState from '../../components/common/ErrorState';
 import Skeleton from '../../components/common/Skeleton';
+import CodeEditorPanel from '../../components/editor/CodeEditorPanel';
 
 export default function QuestionDetailPage() {
   const { slug } = useParams();
@@ -108,147 +108,154 @@ export default function QuestionDetailPage() {
         </Button>
       </div>
 
-      <Card>
-        <CardHeader>
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="space-y-2">
-              <h1 className="text-2xl font-bold tracking-tight">{question.title}</h1>
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge tone={question.difficulty} size="sm">
-                  {question.difficulty}
-                </Badge>
-                {question.topic?.name && (
-                  <Badge tone="primary" size="sm">
-                    {question.topic.name}
-                  </Badge>
-                )}
-                {question.userStatus === 'solved' && (
-                  <Badge tone="success" size="sm">
-                    Solved
-                  </Badge>
-                )}
-                {question.userStatus === 'attempted' && (
-                  <Badge tone="warning" size="sm">
-                    Attempted
-                  </Badge>
-                )}
+      <div className="grid gap-6 xl:grid-cols-12">
+        <div className="xl:col-span-5">
+          <Card>
+            <CardHeader>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="space-y-2">
+                  <h1 className="text-2xl font-bold tracking-tight">{question.title}</h1>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge tone={question.difficulty} size="sm">
+                      {question.difficulty}
+                    </Badge>
+                    {question.topic?.name && (
+                      <Badge tone="primary" size="sm">
+                        {question.topic.name}
+                      </Badge>
+                    )}
+                    {question.userStatus === 'solved' && (
+                      <Badge tone="success" size="sm">
+                        Solved
+                      </Badge>
+                    )}
+                    {question.userStatus === 'attempted' && (
+                      <Badge tone="warning" size="sm">
+                        Attempted
+                      </Badge>
+                    )}
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-        </CardHeader>
+            </CardHeader>
 
-        <CardContent className="space-y-6">
-          <div className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700 dark:text-slate-200">
-            {question.description}
-          </div>
+            <CardContent className="space-y-6">
+              <div className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                {question.description}
+              </div>
 
-          {question.examples?.length > 0 && (
-            <div className="space-y-3">
-              <h2 className="text-base font-semibold">Examples</h2>
-              {question.examples.map((example, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm dark:border-slate-800 dark:bg-slate-950"
-                >
-                  <p className="font-mono text-xs text-slate-700 dark:text-slate-200">
-                    <span className="font-semibold">Input:</span> {example.input}
-                  </p>
-                  <p className="mt-1 font-mono text-xs text-slate-700 dark:text-slate-200">
-                    <span className="font-semibold">Output:</span> {example.output}
-                  </p>
-                  {example.explanation && (
-                    <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">
-                      <span className="font-semibold">Explanation:</span> {example.explanation}
-                    </p>
+              {question.examples?.length > 0 && (
+                <div className="space-y-3">
+                  <h2 className="text-base font-semibold">Examples</h2>
+                  {question.examples.map((example, idx) => (
+                    <div
+                      key={idx}
+                      className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm dark:border-slate-800 dark:bg-slate-950"
+                    >
+                      <p className="font-mono text-xs text-slate-700 dark:text-slate-200">
+                        <span className="font-semibold">Input:</span> {example.input}
+                      </p>
+                      <p className="mt-1 font-mono text-xs text-slate-700 dark:text-slate-200">
+                        <span className="font-semibold">Output:</span> {example.output}
+                      </p>
+                      {example.explanation && (
+                        <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">
+                          <span className="font-semibold">Explanation:</span> {example.explanation}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {question.constraints && (
+                <div>
+                  <h2 className="text-base font-semibold">Constraints</h2>
+                  <pre className="mt-2 whitespace-pre-wrap rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-xs text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200">
+                    {question.constraints}
+                  </pre>
+                </div>
+              )}
+
+              {(question.tags?.length > 0 || question.companies?.length > 0) && (
+                <div className="flex flex-wrap gap-4 border-t border-slate-100 pt-4 text-xs dark:border-slate-800">
+                  {question.tags?.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-semibold text-slate-500 dark:text-slate-400">Tags:</span>
+                      {question.tags.map((tag) => (
+                        <Badge key={tag} tone="gray" size="sm">
+                          {tag}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+                  {question.companies?.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-semibold text-slate-500 dark:text-slate-400">Companies:</span>
+                      {question.companies.map((company) => (
+                        <Badge key={company} tone="primary" size="sm">
+                          {company}
+                        </Badge>
+                      ))}
+                    </div>
                   )}
                 </div>
-              ))}
-            </div>
-          )}
+              )}
 
-          {question.constraints && (
-            <div>
-              <h2 className="text-base font-semibold">Constraints</h2>
-              <pre className="mt-2 whitespace-pre-wrap rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-xs text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200">
-                {question.constraints}
-              </pre>
-            </div>
-          )}
-
-          {(question.tags?.length > 0 || question.companies?.length > 0) && (
-            <div className="flex flex-wrap gap-4 border-t border-slate-100 pt-4 text-xs dark:border-slate-800">
-              {question.tags?.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="font-semibold text-slate-500 dark:text-slate-400">Tags:</span>
-                  {question.tags.map((tag) => (
-                    <Badge key={tag} tone="gray" size="sm">
-                      {tag}
-                    </Badge>
-                  ))}
+              {(question.hints?.length > 0 || question.editorial) && (
+                <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
+                  {question.hints?.length > 0 && (
+                    <Button variant="secondary" size="sm" onClick={() => setShowHints((prev) => !prev)}>
+                      <Lightbulb className="h-4 w-4" aria-hidden="true" />
+                      {showHints ? 'Hide hints' : `Show hints (${question.hints.length})`}
+                    </Button>
+                  )}
+                  {question.editorial && (
+                    <Button variant="secondary" size="sm" onClick={() => setShowEditorial((prev) => !prev)}>
+                      {showEditorial ? 'Hide editorial' : 'Show editorial'}
+                    </Button>
+                  )}
                 </div>
               )}
-              {question.companies?.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="font-semibold text-slate-500 dark:text-slate-400">Companies:</span>
-                  {question.companies.map((company) => (
-                    <Badge key={company} tone="primary" size="sm">
-                      {company}
-                    </Badge>
-                  ))}
-                </div>
+
+              {showHints && question.hints?.length > 0 && (
+                <Card className="bg-slate-50 dark:bg-slate-950">
+                  <CardHeader>
+                    <CardTitle>Hints</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <ul className="list-disc space-y-1.5 pl-5 text-sm text-slate-700 dark:text-slate-200">
+                      {question.hints.map((hint, idx) => (
+                        <li key={idx}>{hint}</li>
+                      ))}
+                    </ul>
+                  </CardContent>
+                </Card>
               )}
-            </div>
-          )}
 
-          {(question.hints?.length > 0 || question.editorial) && (
-            <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
-              {question.hints?.length > 0 && (
-                <Button variant="secondary" size="sm" onClick={() => setShowHints((prev) => !prev)}>
-                  <Lightbulb className="h-4 w-4" aria-hidden="true" />
-                  {showHints ? 'Hide hints' : `Show hints (${question.hints.length})`}
-                </Button>
+              {showEditorial && question.editorial && (
+                <Card className="bg-slate-50 dark:bg-slate-950">
+                  <CardHeader>
+                    <CardTitle>Editorial</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                      {question.editorial}
+                    </div>
+                  </CardContent>
+                </Card>
               )}
-              {question.editorial && (
-                <Button variant="secondary" size="sm" onClick={() => setShowEditorial((prev) => !prev)}>
-                  {showEditorial ? 'Hide editorial' : 'Show editorial'}
-                </Button>
-              )}
-            </div>
-          )}
+            </CardContent>
+          </Card>
+        </div>
 
-          {showHints && question.hints?.length > 0 && (
-            <Card className="bg-slate-50 dark:bg-slate-950">
-              <CardHeader>
-                <CardTitle>Hints</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ul className="list-disc space-y-1.5 pl-5 text-sm text-slate-700 dark:text-slate-200">
-                  {question.hints.map((hint, idx) => (
-                    <li key={idx}>{hint}</li>
-                  ))}
-                </ul>
-              </CardContent>
-            </Card>
-          )}
-
-          {showEditorial && question.editorial && (
-            <Card className="bg-slate-50 dark:bg-slate-950">
-              <CardHeader>
-                <CardTitle>Editorial</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700 dark:text-slate-200">
-                  {question.editorial}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          <Alert tone="info" title="Code editor arriving in Phase 8">
-            The interactive code editor and sandboxed execution runner will be added here in the next phase.
-          </Alert>
-        </CardContent>
-      </Card>
+        <div className="xl:col-span-7">
+          <CodeEditorPanel
+            question={question}
+            onAccepted={() => setQuestion((prev) => (prev ? { ...prev, userStatus: 'solved' } : prev))}
+          />
+        </div>
+      </div>
     </div>
   );
 }

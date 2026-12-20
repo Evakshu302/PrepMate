@@ -58,6 +58,18 @@ const submissionsSchema = new mongoose.Schema(
       default: 0,
       min: [0, 'totalTestCases cannot be negative'],
     },
+    stdout: {
+      type: String,
+      maxlength: [10000, 'stdout must be at most 10000 characters'],
+    },
+    stderr: {
+      type: String,
+      maxlength: [10000, 'stderr must be at most 10000 characters'],
+    },
+    compileOutput: {
+      type: String,
+      maxlength: [10000, 'compileOutput must be at most 10000 characters'],
+    },
     submittedAt: {
       type: Date,
       default: Date.now,
