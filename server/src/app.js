@@ -5,6 +5,8 @@ import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
 import { config } from './config/env.js';
 import authRoutes from './routes/authRoutes.js';
+import dashboardRoutes from './routes/dashboardRoutes.js';
+import activityRoutes from './routes/activityRoutes.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 import { mongoSanitize } from './middleware/sanitize.js';
 import { apiLimiter } from './middleware/rateLimiter.js';
@@ -39,6 +41,8 @@ export function createApp() {
   app.use('/api/v1', apiLimiter);
   app.get('/api/v1/health', (_req, res) => res.json(healthPayload()));
   app.use('/api/v1/auth', authRoutes);
+  app.use('/api/v1/dashboard', dashboardRoutes);
+  app.use('/api/v1/activities', activityRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

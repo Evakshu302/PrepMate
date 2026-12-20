@@ -5,23 +5,11 @@ import {
   BookOpen,
   Building2,
   Code2,
-  LayoutDashboard,
   Map,
   MessagesSquare,
   Shield,
 } from 'lucide-react';
 import PlaceholderPage from '../../components/common/PlaceholderPage';
-
-export function DashboardPage() {
-  return (
-    <PlaceholderPage
-      icon={LayoutDashboard}
-      title="Dashboard"
-      description="Your personalized dashboard — solved counts, streaks, recent activity, and quick links — is built in Phase 6."
-      phaseLabel="Phase 6"
-    />
-  );
-}
 
 export function DsaPage() {
   return (
