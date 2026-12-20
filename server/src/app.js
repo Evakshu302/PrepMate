@@ -7,6 +7,9 @@ import { config } from './config/env.js';
 import authRoutes from './routes/authRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
 import activityRoutes from './routes/activityRoutes.js';
+import topicRoutes from './routes/topicRoutes.js';
+import questionRoutes from './routes/questionRoutes.js';
+import subjectRoutes from './routes/subjectRoutes.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 import { mongoSanitize } from './middleware/sanitize.js';
 import { apiLimiter } from './middleware/rateLimiter.js';
@@ -43,6 +46,9 @@ export function createApp() {
   app.use('/api/v1/auth', authRoutes);
   app.use('/api/v1/dashboard', dashboardRoutes);
   app.use('/api/v1/activities', activityRoutes);
+  app.use('/api/v1/topics', topicRoutes);
+  app.use('/api/v1/questions', questionRoutes);
+  app.use('/api/v1/subjects', subjectRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

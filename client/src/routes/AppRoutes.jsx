@@ -15,22 +15,20 @@ const ForgotPasswordPage = lazy(() => import('../pages/auth/ForgotPasswordPage')
 const ResetPasswordPage = lazy(() => import('../pages/auth/ResetPasswordPage'));
 const ProfilePage = lazy(() => import('../pages/app/ProfilePage'));
 const DashboardPage = lazy(() => import('../pages/app/DashboardPage'));
+const DsaPage = lazy(() => import('../pages/app/DsaPage'));
+const QuestionDetailPage = lazy(() => import('../pages/app/QuestionDetailPage'));
+const SubjectsPage = lazy(() => import('../pages/app/SubjectsPage'));
 const UiPreview = import.meta.env.DEV ? lazy(() => import('../pages/UiPreview')) : null;
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 
 const AdminPage = lazy(() => import('../pages/app/PlaceholderPages').then((m) => ({ default: m.AdminPage })));
 const BookmarksPage = lazy(() => import('../pages/app/PlaceholderPages').then((m) => ({ default: m.BookmarksPage })));
 const CompaniesPage = lazy(() => import('../pages/app/PlaceholderPages').then((m) => ({ default: m.CompaniesPage })));
-const DsaPage = lazy(() => import('../pages/app/PlaceholderPages').then((m) => ({ default: m.DsaPage })));
 const MockInterviewsPage = lazy(() =>
   import('../pages/app/PlaceholderPages').then((m) => ({ default: m.MockInterviewsPage })),
 );
 const ProgressPage = lazy(() => import('../pages/app/PlaceholderPages').then((m) => ({ default: m.ProgressPage })));
-const QuestionDetailPage = lazy(() =>
-  import('../pages/app/PlaceholderPages').then((m) => ({ default: m.QuestionDetailPage })),
-);
 const RoadmapsPage = lazy(() => import('../pages/app/PlaceholderPages').then((m) => ({ default: m.RoadmapsPage })));
-const SubjectsPage = lazy(() => import('../pages/app/PlaceholderPages').then((m) => ({ default: m.SubjectsPage })));
 
 function PageFallback() {
   return (

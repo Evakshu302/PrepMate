@@ -438,7 +438,7 @@ export default function DashboardPage() {
                           {topic.attemptedCount > 0 ? ` · ${topic.attemptedCount} in progress` : ''}
                         </p>
                       </div>
-                      <Button size="sm" variant="ghost" to="/dsa">
+                      <Button size="sm" variant="ghost" to={`/dsa?topic=${encodeURIComponent(topic.slug)}`}>
                         Practice
                       </Button>
                     </div>

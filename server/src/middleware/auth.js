@@ -23,6 +23,23 @@ export async function protect(req, res, next) {
   }
 }
 
+export async function optionalProtect(req, _res, next) {
+  try {
+    const header = req.headers.authorization || '';
+    const [scheme, token] = header.split(' ');
+    if (scheme !== 'Bearer' || !token) return next();
+    const payload = verifyAccessToken(token);
+    const user = await User.findById(payload.sub);
+    if (user && (payload.tv ?? 0) === (user.tokenVersion ?? 0)) {
+      req.user = user;
+      req.tokenPayload = payload;
+    }
+  } catch {
+    // Public routes proceed anonymously when no valid Bearer token is present.
+  }
+  return next();
+}
+
 export function restrictTo(...roles) {
   return (req, res, next) => {
     if (!req.user || !roles.includes(req.user.role)) {

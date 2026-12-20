@@ -1,51 +1,12 @@
-import { useParams } from 'react-router-dom';
 import {
   BarChart3,
   Bookmark,
-  BookOpen,
   Building2,
-  Code2,
   Map,
   MessagesSquare,
   Shield,
 } from 'lucide-react';
 import PlaceholderPage from '../../components/common/PlaceholderPage';
-
-export function DsaPage() {
-  return (
-    <PlaceholderPage
-      icon={Code2}
-      title="DSA Question Bank"
-      description="Browse, search, and filter DSA questions by topic and difficulty here. The question bank arrives in Phase 7, with the code editor in Phase 8."
-      phaseLabel="Phase 7–8"
-    />
-  );
-}
-
-export function QuestionDetailPage() {
-  const { slug } = useParams();
-  return (
-    <PlaceholderPage
-      icon={Code2}
-      title={`Question: ${slug ?? ''}`}
-      description="Problem statement, examples, hints, and the Monaco code editor for this question arrive in Phase 8. The route parameter above proves dynamic routing works."
-      phaseLabel="Phase 8"
-      backTo="/dsa"
-      backLabel="Back to DSA questions"
-    />
-  );
-}
-
-export function SubjectsPage() {
-  return (
-    <PlaceholderPage
-      icon={BookOpen}
-      title="Core CS Preparation"
-      description="Operating Systems, DBMS, Computer Networks and more — with MCQs and explanations — arrive in Phase 9."
-      phaseLabel="Phase 9"
-    />
-  );
-}
 
 export function CompaniesPage() {
   return (
