@@ -1,12 +1,12 @@
 import mongoose from 'mongoose';
-import { Questions, Topics, UserProgress } from '../models/index.js';
+import { Bookmarks, Questions, Topics, UserProgress } from '../models/index.js';
 import { ApiError } from '../utils/ApiError.js';
 import { buildPaginationMeta, escapeRegex, parsePagination } from '../utils/pagination.js';
 import { assertValidObjectId, isValidSlug, toSlug } from '../utils/identifiers.js';
 
 const DIFFICULTIES = new Set(['easy', 'medium', 'hard']);
 
-function formatQuestionSummary(question, userStatus = null) {
+function formatQuestionSummary(question, userStatus = null, isBookmarked = false) {
   return {
     id: question._id.toString(),
     title: question.title,
@@ -26,14 +26,15 @@ function formatQuestionSummary(question, userStatus = null) {
     isActive: question.isActive !== false,
     acceptedRate: question.acceptedRate ?? null,
     userStatus,
+    isBookmarked,
     createdAt: question.createdAt,
     updatedAt: question.updatedAt,
   };
 }
 
-function formatQuestionDetail(question, progressRecord = null) {
+function formatQuestionDetail(question, progressRecord = null, isBookmarked = false) {
   return {
-    ...formatQuestionSummary(question, progressRecord?.status ?? null),
+    ...formatQuestionSummary(question, progressRecord?.status ?? null, isBookmarked),
     description: question.description,
     constraints: question.constraints || '',
     examples: (question.examples || []).map((ex) => ({
@@ -116,20 +117,25 @@ export async function listQuestions(query = {}, user = null) {
   ]);
 
   const statusByQuestion = new Map();
+  const bookmarkedIds = new Set();
   if (user?._id && questions.length > 0) {
-    const progressDocs = await UserProgress.find({
-      user: user._id,
-      question: { $in: questions.map((q) => q._id) },
-    })
-      .select('question status')
-      .lean();
+    const qIds = questions.map((q) => q._id);
+    const [progressDocs, bookmarkDocs] = await Promise.all([
+      UserProgress.find({ user: user._id, question: { $in: qIds } }).select('question status').lean(),
+      Bookmarks.find({ user: user._id, itemType: 'question', itemId: { $in: qIds } }).select('itemId').lean(),
+    ]);
     for (const doc of progressDocs) {
       statusByQuestion.set(doc.question.toString(), doc.status);
+    }
+    for (const bm of bookmarkDocs) {
+      bookmarkedIds.add(bm.itemId.toString());
     }
   }
 
   return {
-    items: questions.map((q) => formatQuestionSummary(q, statusByQuestion.get(q._id.toString()) || null)),
+    items: questions.map((q) =>
+      formatQuestionSummary(q, statusByQuestion.get(q._id.toString()) || null, bookmarkedIds.has(q._id.toString())),
+    ),
     pagination: buildPaginationMeta({ page, limit, total }),
   };
 }
@@ -146,13 +152,17 @@ export async function getQuestionBySlug(rawSlug, user = null) {
   if (!question) throw ApiError.notFound('Question not found', 'QUESTION_NOT_FOUND');
 
   let progressRecord = null;
+  let isBookmarked = false;
   if (user?._id) {
-    progressRecord = await UserProgress.findOne({ user: user._id, question: question._id })
-      .select('status attempts solvedAt')
-      .lean();
+    const [prog, bm] = await Promise.all([
+      UserProgress.findOne({ user: user._id, question: question._id }).select('status attempts solvedAt').lean(),
+      Bookmarks.exists({ user: user._id, itemType: 'question', itemId: question._id }),
+    ]);
+    progressRecord = prog;
+    isBookmarked = Boolean(bm);
   }
 
-  return formatQuestionDetail(question, progressRecord);
+  return formatQuestionDetail(question, progressRecord, isBookmarked);
 }
 
 export async function createQuestion(payload, adminUserId) {

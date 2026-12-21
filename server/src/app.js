@@ -14,6 +14,7 @@ import executeRoutes from './routes/executeRoutes.js';
 import submissionRoutes from './routes/submissionRoutes.js';
 import mcqRoutes from './routes/mcqRoutes.js';
 import quizRoutes from './routes/quizRoutes.js';
+import bookmarkRoutes from './routes/bookmarkRoutes.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 import { mongoSanitize } from './middleware/sanitize.js';
 import { apiLimiter } from './middleware/rateLimiter.js';
@@ -57,6 +58,7 @@ export function createApp() {
   app.use('/api/v1/submissions', submissionRoutes);
   app.use('/api/v1/mcqs', mcqRoutes);
   app.use('/api/v1/quizzes', quizRoutes);
+  app.use('/api/v1/bookmarks', bookmarkRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

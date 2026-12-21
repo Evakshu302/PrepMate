@@ -1,6 +1,5 @@
 import {
   BarChart3,
-  Bookmark,
   Building2,
   Map,
   MessagesSquare,
@@ -26,17 +25,6 @@ export function RoadmapsPage() {
       title="Preparation Roadmaps"
       description="Guided roadmaps with task checklists arrive in Phase 12."
       phaseLabel="Phase 12"
-    />
-  );
-}
-
-export function BookmarksPage() {
-  return (
-    <PlaceholderPage
-      icon={Bookmark}
-      title="Bookmarks"
-      description="Everything you bookmark across DSA, companies, and roadmaps will live here. Bookmarks arrive in Phase 11."
-      phaseLabel="Phase 11"
     />
   );
 }

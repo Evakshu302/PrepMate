@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { ArrowLeft, Code2, Lightbulb } from 'lucide-react';
+import { ArrowLeft, Bookmark, Code2, Lightbulb } from 'lucide-react';
 import { questionsApi } from '../../api/questions';
+import { bookmarksApi } from '../../api/bookmarks';
 import { getApiErrorMessage } from '../../api/auth';
+import Alert from '../../components/ui/Alert';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/Card';
@@ -20,6 +22,8 @@ export default function QuestionDetailPage() {
   const [error, setError] = useState('');
   const [showHints, setShowHints] = useState(false);
   const [showEditorial, setShowEditorial] = useState(false);
+  const [togglingBookmark, setTogglingBookmark] = useState(false);
+  const [bookmarkError, setBookmarkError] = useState('');
 
   const loadQuestion = useCallback(
     async (isRetry = false) => {
@@ -48,8 +52,35 @@ export default function QuestionDetailPage() {
   useEffect(() => {
     setShowHints(false);
     setShowEditorial(false);
+    setBookmarkError('');
     loadQuestion(false);
   }, [loadQuestion]);
+
+  async function handleToggleBookmark() {
+    if (!question) return;
+    setBookmarkError('');
+    setTogglingBookmark(true);
+    try {
+      if (question.isBookmarked) {
+        await bookmarksApi.removeByQuestion(question.id);
+        setQuestion((prev) => (prev ? { ...prev, isBookmarked: false } : prev));
+      } else {
+        await bookmarksApi.add(question.id);
+        setQuestion((prev) => (prev ? { ...prev, isBookmarked: true } : prev));
+      }
+    } catch (err) {
+      const status = err?.response?.status;
+      if (!question.isBookmarked && status === 409) {
+        setQuestion((prev) => (prev ? { ...prev, isBookmarked: true } : prev));
+      } else if (question.isBookmarked && status === 404) {
+        setQuestion((prev) => (prev ? { ...prev, isBookmarked: false } : prev));
+      } else {
+        setBookmarkError(getApiErrorMessage(err, 'Could not update bookmark.'));
+      }
+    } finally {
+      setTogglingBookmark(false);
+    }
+  }
 
   if (loading) {
     return (
@@ -136,7 +167,25 @@ export default function QuestionDetailPage() {
                     )}
                   </div>
                 </div>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  loading={togglingBookmark}
+                  aria-pressed={Boolean(question.isBookmarked)}
+                  onClick={handleToggleBookmark}
+                >
+                  <Bookmark
+                    className={`h-4 w-4 ${question.isBookmarked ? 'fill-brand-600 text-brand-600 dark:fill-brand-400 dark:text-brand-400' : ''}`}
+                    aria-hidden="true"
+                  />
+                  {question.isBookmarked ? 'Saved' : 'Save'}
+                </Button>
               </div>
+              {bookmarkError && (
+                <div className="mt-3">
+                  <Alert tone="error">{bookmarkError}</Alert>
+                </div>
+              )}
             </CardHeader>
 
             <CardContent className="space-y-6">

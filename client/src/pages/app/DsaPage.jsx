@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Code2, Search } from 'lucide-react';
+import { Bookmark, Code2, Search } from 'lucide-react';
 import { topicsApi } from '../../api/topics';
 import { questionsApi } from '../../api/questions';
+import { bookmarksApi } from '../../api/bookmarks';
 import { getApiErrorMessage } from '../../api/auth';
+import Alert from '../../components/ui/Alert';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import { Card, CardContent } from '../../components/ui/Card';
@@ -50,6 +52,8 @@ export default function DsaPage() {
   const [loading, setLoading] = useState(true);
   const [retrying, setRetrying] = useState(false);
   const [error, setError] = useState('');
+  const [bookmarkError, setBookmarkError] = useState('');
+  const [togglingId, setTogglingId] = useState(null);
 
   useEffect(() => {
     setSearchDraft(searchQuery);
@@ -119,6 +123,35 @@ export default function DsaPage() {
     setSearchParams(new URLSearchParams());
   }
 
+  async function handleToggleBookmark(question) {
+    setBookmarkError('');
+    setTogglingId(question.id);
+    try {
+      if (question.isBookmarked) {
+        await bookmarksApi.removeByQuestion(question.id);
+        setQuestions((prev) =>
+          prev.map((q) => (q.id === question.id ? { ...q, isBookmarked: false } : q)),
+        );
+      } else {
+        await bookmarksApi.add(question.id);
+        setQuestions((prev) =>
+          prev.map((q) => (q.id === question.id ? { ...q, isBookmarked: true } : q)),
+        );
+      }
+    } catch (err) {
+      const status = err?.response?.status;
+      if (!question.isBookmarked && status === 409) {
+        setQuestions((prev) => prev.map((q) => (q.id === question.id ? { ...q, isBookmarked: true } : q)));
+      } else if (question.isBookmarked && status === 404) {
+        setQuestions((prev) => prev.map((q) => (q.id === question.id ? { ...q, isBookmarked: false } : q)));
+      } else {
+        setBookmarkError(getApiErrorMessage(err, 'Could not update bookmark.'));
+      }
+    } finally {
+      setTogglingId(null);
+    }
+  }
+
   const hasActiveFilters = Boolean(topicFilter || difficultyFilter || searchQuery);
 
   return (
@@ -182,6 +215,8 @@ export default function DsaPage() {
           </form>
         </CardContent>
       </Card>
+
+      {bookmarkError && <Alert tone="error">{bookmarkError}</Alert>}
 
       {loading ? (
         <QuestionListSkeleton />
@@ -255,6 +290,19 @@ export default function DsaPage() {
                     <Badge tone={question.difficulty} size="sm">
                       {question.difficulty}
                     </Badge>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      aria-label={question.isBookmarked ? `Remove ${question.title} bookmark` : `Bookmark ${question.title}`}
+                      aria-pressed={Boolean(question.isBookmarked)}
+                      loading={togglingId === question.id}
+                      onClick={() => handleToggleBookmark(question)}
+                    >
+                      <Bookmark
+                        className={`h-4 w-4 ${question.isBookmarked ? 'fill-brand-600 text-brand-600 dark:fill-brand-400 dark:text-brand-400' : ''}`}
+                        aria-hidden="true"
+                      />
+                    </Button>
                     <Button size="sm" variant="secondary" to={`/dsa/${question.slug}`}>
                       Solve
                     </Button>

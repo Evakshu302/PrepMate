@@ -19,11 +19,11 @@ const DsaPage = lazy(() => import('../pages/app/DsaPage'));
 const QuestionDetailPage = lazy(() => import('../pages/app/QuestionDetailPage'));
 const SubjectsPage = lazy(() => import('../pages/app/SubjectsPage'));
 const SubjectDetailPage = lazy(() => import('../pages/app/SubjectDetailPage'));
+const BookmarksPage = lazy(() => import('../pages/app/BookmarksPage'));
 const UiPreview = import.meta.env.DEV ? lazy(() => import('../pages/UiPreview')) : null;
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 
 const AdminPage = lazy(() => import('../pages/app/PlaceholderPages').then((m) => ({ default: m.AdminPage })));
-const BookmarksPage = lazy(() => import('../pages/app/PlaceholderPages').then((m) => ({ default: m.BookmarksPage })));
 const CompaniesPage = lazy(() => import('../pages/app/PlaceholderPages').then((m) => ({ default: m.CompaniesPage })));
 const MockInterviewsPage = lazy(() =>
   import('../pages/app/PlaceholderPages').then((m) => ({ default: m.MockInterviewsPage })),
