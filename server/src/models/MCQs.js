@@ -7,6 +7,11 @@ const mcqsSchema = new mongoose.Schema(
       ref: 'Subjects',
       required: [true, 'Subject is required'],
     },
+    topic: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Topics',
+      default: null,
+    },
     question: {
       type: String,
       required: [true, 'Question text is required'],
@@ -43,8 +48,9 @@ const mcqsSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
+mcqsSchema.index({ subject: 1 });
+mcqsSchema.index({ subject: 1, topic: 1 });
 mcqsSchema.index({ difficulty: 1 });
-mcqsSchema.index({ subject: 1, difficulty: 1 });
 
 export const MCQs = mongoose.models.MCQs || mongoose.model('MCQs', mcqsSchema);
 export default MCQs;

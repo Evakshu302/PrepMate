@@ -6,6 +6,7 @@ export { UserProgress } from './UserProgress.js';
 export { Bookmarks, BOOKMARK_MODEL_MAP } from './Bookmarks.js';
 export { Subjects } from './Subjects.js';
 export { MCQs } from './MCQs.js';
+export { QuizAttempts } from './QuizAttempts.js';
 export { Companies } from './Companies.js';
 export { InterviewExperiences } from './InterviewExperiences.js';
 export { Roadmaps } from './Roadmaps.js';

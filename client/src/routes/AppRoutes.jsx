@@ -18,6 +18,7 @@ const DashboardPage = lazy(() => import('../pages/app/DashboardPage'));
 const DsaPage = lazy(() => import('../pages/app/DsaPage'));
 const QuestionDetailPage = lazy(() => import('../pages/app/QuestionDetailPage'));
 const SubjectsPage = lazy(() => import('../pages/app/SubjectsPage'));
+const SubjectDetailPage = lazy(() => import('../pages/app/SubjectDetailPage'));
 const UiPreview = import.meta.env.DEV ? lazy(() => import('../pages/UiPreview')) : null;
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 
@@ -65,6 +66,7 @@ export default function AppRoutes() {
               <Route path="/dsa" element={<DsaPage />} />
               <Route path="/dsa/:slug" element={<QuestionDetailPage />} />
               <Route path="/subjects" element={<SubjectsPage />} />
+              <Route path="/subjects/:slug" element={<SubjectDetailPage />} />
               <Route path="/companies" element={<CompaniesPage />} />
               <Route path="/roadmaps" element={<RoadmapsPage />} />
               <Route path="/bookmarks" element={<BookmarksPage />} />
