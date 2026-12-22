@@ -9,7 +9,10 @@ import {
   Code2,
   Flame,
   Layers,
+  Map,
+  MessagesSquare,
   Sparkles,
+  Star,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { dashboardApi } from '../../api/dashboard';
@@ -21,6 +24,14 @@ import EmptyState from '../../components/common/EmptyState';
 import ErrorState from '../../components/common/ErrorState';
 import Skeleton from '../../components/common/Skeleton';
 import { clampPercentage, formatShortDate, getActivityDisplay } from '../../utils/dashboard';
+import {
+  formatRatingDisplay,
+  formatRoadmapProgressLabel,
+  getActivityLink,
+  INTERVIEW_STATUS_LABELS,
+  INTERVIEW_STATUS_TONES,
+  INTERVIEW_TYPE_LABELS,
+} from '../../utils/phase12';
 
 function ProgressBar({ value, tone = 'brand' }) {
   const pct = clampPercentage(value);
@@ -141,6 +152,22 @@ export default function DashboardPage() {
   const recentActivities = data?.recentActivities ?? [];
   const recommendedQuestions = data?.recommendations?.questions ?? [];
   const recommendedTopics = data?.recommendations?.topics ?? [];
+  const roadmapOverview = data?.roadmaps ?? {
+    totalRoadmaps: 0,
+    completedRoadmaps: 0,
+    inProgressRoadmaps: 0,
+    totalTasks: 0,
+    completedTasks: 0,
+    overallPercentage: 0,
+    items: [],
+  };
+  const mockOverview = data?.mockInterviews ?? {
+    totalInterviews: 0,
+    scheduledCount: 0,
+    completedCount: 0,
+    averageRating: null,
+    recent: [],
+  };
 
   const difficultyRows = [
     { key: 'easy', label: 'Easy', ...(stats.difficultyBreakdown?.easy ?? { solved: 0, total: 0 }) },
@@ -197,6 +224,9 @@ export default function DashboardPage() {
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" size="sm" to="/roadmaps">
             Roadmaps
+          </Button>
+          <Button variant="secondary" size="sm" to="/mock-interviews">
+            Mock Interviews
           </Button>
           <Button size="sm" to="/dsa">
             Practice DSA <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -330,16 +360,22 @@ export default function DashboardPage() {
                           <Badge tone={display.tone} size="sm">
                             {display.label}
                           </Badge>
-                          {item.slug ? (
-                            <Link
-                              to={`/dsa/${item.slug}`}
-                              className="truncate text-sm font-medium text-slate-900 hover:text-brand-600 dark:text-slate-100 dark:hover:text-brand-400"
-                            >
-                              {item.title || item.slug}
-                            </Link>
-                          ) : item.title ? (
-                            <span className="truncate text-sm font-medium">{item.title}</span>
-                          ) : null}
+                          {(() => {
+                            const activityLink = getActivityLink(item);
+                            if (activityLink) {
+                              return (
+                                <Link
+                                  to={activityLink}
+                                  className="truncate text-sm font-medium text-slate-900 hover:text-brand-600 dark:text-slate-100 dark:hover:text-brand-400"
+                                >
+                                  {item.title || item.slug || display.label}
+                                </Link>
+                              );
+                            }
+                            return item.title ? (
+                              <span className="truncate text-sm font-medium">{item.title}</span>
+                            ) : null;
+                          })()}
                         </div>
                       </div>
                       <span className="shrink-0 text-xs text-slate-500 dark:text-slate-400">
@@ -448,6 +484,126 @@ export default function DashboardPage() {
                   </div>
                 ))}
               </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <CardTitle>Learning roadmaps</CardTitle>
+                <CardDescription>
+                  {roadmapOverview.totalRoadmaps > 0
+                    ? `${roadmapOverview.completedRoadmaps} of ${roadmapOverview.totalRoadmaps} tracks completed · ${roadmapOverview.completedTasks}/${roadmapOverview.totalTasks} tasks`
+                    : 'Placement prep milestones and guided study checklists'}
+                </CardDescription>
+              </div>
+              <Button size="sm" variant="ghost" to="/roadmaps">
+                All roadmaps
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {(roadmapOverview.items || []).length === 0 ? (
+              <EmptyState
+                icon={Map}
+                title="No roadmaps available yet"
+                description="Create a personal roadmap or follow published placement tracks."
+                action={
+                  <Button size="sm" variant="secondary" to="/roadmaps">
+                    Explore roadmaps
+                  </Button>
+                }
+              />
+            ) : (
+              <div className="space-y-4">
+                {roadmapOverview.items.map((roadmap) => (
+                  <div key={roadmap.id}>
+                    <div className="flex items-center justify-between gap-2 text-sm">
+                      <Link
+                        to={`/roadmaps/${roadmap.slug}`}
+                        className="truncate font-medium hover:text-brand-600 dark:hover:text-brand-400"
+                      >
+                        {roadmap.title}
+                      </Link>
+                      <span className="shrink-0 text-xs text-slate-500 dark:text-slate-400">
+                        {formatRoadmapProgressLabel(roadmap.progress)}
+                      </span>
+                    </div>
+                    <div className="mt-1.5">
+                      <ProgressBar value={roadmap.progress?.percentage} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <CardTitle>Mock interviews</CardTitle>
+                <CardDescription>
+                  {mockOverview.totalInterviews > 0
+                    ? `${mockOverview.completedCount} completed · ${mockOverview.scheduledCount} scheduled · Avg ${formatRatingDisplay(mockOverview.averageRating)}`
+                    : 'Schedule interviews, record answers, and track self-ratings'}
+                </CardDescription>
+              </div>
+              <Button size="sm" variant="ghost" to="/mock-interviews">
+                Open sessions
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {(mockOverview.recent || []).length === 0 ? (
+              <EmptyState
+                icon={MessagesSquare}
+                title="No mock interviews scheduled"
+                description="Start a practice mock interview round to benchmark readiness."
+                action={
+                  <Button size="sm" variant="secondary" to="/mock-interviews">
+                    Schedule interview
+                  </Button>
+                }
+              />
+            ) : (
+              <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+                {mockOverview.recent.map((session) => (
+                  <li key={session.id} className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link
+                          to="/mock-interviews"
+                          className="truncate text-sm font-medium hover:text-brand-600 dark:hover:text-brand-400"
+                        >
+                          {session.title}
+                        </Link>
+                        <Badge tone={INTERVIEW_STATUS_TONES[session.status] || 'gray'} size="sm">
+                          {INTERVIEW_STATUS_LABELS[session.status] || session.status}
+                        </Badge>
+                      </div>
+                      <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                        {INTERVIEW_TYPE_LABELS[session.interviewType] || session.interviewType}
+                        {session.role ? ` · ${session.role}` : ''} · {session.questionCount} questions
+                      </p>
+                    </div>
+                    <div className="shrink-0 text-right text-xs text-slate-500 dark:text-slate-400">
+                      {session.rating ? (
+                        <span className="inline-flex items-center gap-1 font-medium text-amber-600 dark:text-amber-400">
+                          <Star className="h-3.5 w-3.5" aria-hidden="true" /> {session.rating}/5
+                        </span>
+                      ) : (
+                        <span>{formatShortDate(session.scheduledAt || session.completedAt)}</span>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
             )}
           </CardContent>
         </Card>

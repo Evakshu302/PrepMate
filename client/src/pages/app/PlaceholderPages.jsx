@@ -1,8 +1,6 @@
 import {
   BarChart3,
   Building2,
-  Map,
-  MessagesSquare,
   Shield,
 } from 'lucide-react';
 import PlaceholderPage from '../../components/common/PlaceholderPage';
@@ -18,17 +16,6 @@ export function CompaniesPage() {
   );
 }
 
-export function RoadmapsPage() {
-  return (
-    <PlaceholderPage
-      icon={Map}
-      title="Preparation Roadmaps"
-      description="Guided roadmaps with task checklists arrive in Phase 12."
-      phaseLabel="Phase 12"
-    />
-  );
-}
-
 export function ProgressPage() {
   return (
     <PlaceholderPage
@@ -36,17 +23,6 @@ export function ProgressPage() {
       title="My Progress"
       description="Topic-wise progress and analytics charts arrive in Phase 13."
       phaseLabel="Phase 13"
-    />
-  );
-}
-
-export function MockInterviewsPage() {
-  return (
-    <PlaceholderPage
-      icon={MessagesSquare}
-      title="Mock Interviews"
-      description="Schedule mock interviews and review feedback here. This module arrives in Phase 14."
-      phaseLabel="Phase 14"
     />
   );
 }

@@ -20,16 +20,15 @@ const QuestionDetailPage = lazy(() => import('../pages/app/QuestionDetailPage'))
 const SubjectsPage = lazy(() => import('../pages/app/SubjectsPage'));
 const SubjectDetailPage = lazy(() => import('../pages/app/SubjectDetailPage'));
 const BookmarksPage = lazy(() => import('../pages/app/BookmarksPage'));
+const RoadmapsPage = lazy(() => import('../pages/app/RoadmapsPage'));
+const RoadmapDetailPage = lazy(() => import('../pages/app/RoadmapDetailPage'));
+const MockInterviewsPage = lazy(() => import('../pages/app/MockInterviewsPage'));
 const UiPreview = import.meta.env.DEV ? lazy(() => import('../pages/UiPreview')) : null;
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 
 const AdminPage = lazy(() => import('../pages/app/PlaceholderPages').then((m) => ({ default: m.AdminPage })));
 const CompaniesPage = lazy(() => import('../pages/app/PlaceholderPages').then((m) => ({ default: m.CompaniesPage })));
-const MockInterviewsPage = lazy(() =>
-  import('../pages/app/PlaceholderPages').then((m) => ({ default: m.MockInterviewsPage })),
-);
 const ProgressPage = lazy(() => import('../pages/app/PlaceholderPages').then((m) => ({ default: m.ProgressPage })));
-const RoadmapsPage = lazy(() => import('../pages/app/PlaceholderPages').then((m) => ({ default: m.RoadmapsPage })));
 
 function PageFallback() {
   return (
@@ -69,6 +68,7 @@ export default function AppRoutes() {
               <Route path="/subjects/:slug" element={<SubjectDetailPage />} />
               <Route path="/companies" element={<CompaniesPage />} />
               <Route path="/roadmaps" element={<RoadmapsPage />} />
+              <Route path="/roadmaps/:slug" element={<RoadmapDetailPage />} />
               <Route path="/bookmarks" element={<BookmarksPage />} />
               <Route path="/progress" element={<ProgressPage />} />
               <Route path="/mock-interviews" element={<MockInterviewsPage />} />
