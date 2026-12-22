@@ -10,9 +10,8 @@ const { default: request } = await import('supertest');
 const { MongoMemoryServer } = await import('mongodb-memory-server');
 const mongoose = (await import('mongoose')).default;
 const { createApp } = await import('../src/app.js');
-const { Activities, Bookmarks, Questions, Submissions, Topics, UserProgress } = await import(
-  '../src/models/index.js'
-);
+const { Activities, Bookmarks, MockInterviews, Questions, Roadmaps, RoadmapTasks, Submissions, Topics, UserProgress } =
+  await import('../src/models/index.js');
 const { computeStreaks } = await import('../src/services/dashboardService.js');
 
 let mongoServer;
@@ -78,6 +77,27 @@ test('Empty database returns zeroed stats and empty lists with no fake data', as
   assert.deepEqual(res.body.data.recentActivities, []);
   assert.deepEqual(res.body.data.recommendations.questions, []);
   assert.deepEqual(res.body.data.recommendations.topics, []);
+  assert.deepEqual(res.body.data.roadmaps, {
+    totalRoadmaps: 0,
+    completedRoadmaps: 0,
+    inProgressRoadmaps: 0,
+    totalTasks: 0,
+    completedTasks: 0,
+    overallPercentage: 0,
+    items: [],
+  });
+  assert.deepEqual(res.body.data.mockInterviews, {
+    totalInterviews: 0,
+    scheduledCount: 0,
+    completedCount: 0,
+    cancelledCount: 0,
+    averageRating: null,
+    ratedCount: 0,
+    totalQuestions: 0,
+    answeredQuestions: 0,
+    averageSelfScore: null,
+    recent: [],
+  });
 });
 
 test('computeStreaks calculates consecutive UTC days and preserves longest streak across gaps', () => {
@@ -259,4 +279,87 @@ test('GET /api/v1/activities supports pagination, type filter, and user isolatio
     hasNextPage: false,
     hasPrevPage: false,
   });
+});
+
+test('Dashboard integrates roadmap progress and mock interview metrics with strict user isolation', async () => {
+  const topic = await Topics.findOne({ slug: 'arrays' }).lean();
+  const roadmap = await Roadmaps.create({
+    title: 'DSA Sprint Track',
+    slug: 'dsa-sprint-track',
+    description: 'Sprint through core array patterns.',
+    isPublic: true,
+    order: 0,
+  });
+  const task = await RoadmapTasks.create({
+    roadmap: roadmap._id,
+    title: 'Complete Arrays Module',
+    type: 'topic',
+    itemId: topic._id,
+    order: 0,
+    isRequired: true,
+  });
+
+  await request(app)
+    .post(`/api/v1/roadmaps/${roadmap.slug}/tasks/${task._id}/toggle`)
+    .set('Authorization', `Bearer ${tokenA}`)
+    .send({ completed: true })
+    .expect(200);
+
+  const mockCreate = await request(app)
+    .post('/api/v1/mock-interviews')
+    .set('Authorization', `Bearer ${tokenA}`)
+    .send({
+      title: 'Backend Mock Round',
+      role: 'SDE-1',
+      interviewType: 'dsa',
+      difficulty: 'medium',
+      prompts: ['Explain binary search invariants.'],
+    })
+    .expect(201);
+
+  const mockId = mockCreate.body.data.interview.id;
+  await request(app)
+    .post(`/api/v1/mock-interviews/${mockId}/complete`)
+    .set('Authorization', `Bearer ${tokenA}`)
+    .send({ rating: 5, feedback: 'Strong algorithmic reasoning.' })
+    .expect(200);
+
+  const dashA = await request(app)
+    .get('/api/v1/dashboard')
+    .set('Authorization', `Bearer ${tokenA}`)
+    .expect(200);
+
+  assert.equal(dashA.body.data.roadmaps.totalRoadmaps, 1);
+  assert.equal(dashA.body.data.roadmaps.completedRoadmaps, 1);
+  assert.equal(dashA.body.data.roadmaps.totalTasks, 1);
+  assert.equal(dashA.body.data.roadmaps.completedTasks, 1);
+  assert.equal(dashA.body.data.roadmaps.overallPercentage, 100);
+
+  assert.equal(dashA.body.data.mockInterviews.totalInterviews, 1);
+  assert.equal(dashA.body.data.mockInterviews.completedCount, 1);
+  assert.equal(dashA.body.data.mockInterviews.averageRating, 5);
+  assert.equal(dashA.body.data.mockInterviews.recent[0].title, 'Backend Mock Round');
+
+  const activityTypes = dashA.body.data.recentActivities.map((a) => a.type);
+  assert.equal(activityTypes.includes('roadmap-completed'), true);
+  assert.equal(activityTypes.includes('mock-completed'), true);
+
+  const roadmapActivity = dashA.body.data.recentActivities.find((a) => a.type === 'roadmap-completed');
+  assert.equal(roadmapActivity.slug, 'dsa-sprint-track');
+  assert.equal(roadmapActivity.title, 'DSA Sprint Track');
+
+  // Ensure User B stays isolated from User A's completions and mock interviews
+  const dashB = await request(app)
+    .get('/api/v1/dashboard')
+    .set('Authorization', `Bearer ${tokenB}`)
+    .expect(200);
+
+  assert.equal(dashB.body.data.roadmaps.totalRoadmaps, 1);
+  assert.equal(dashB.body.data.roadmaps.completedRoadmaps, 0);
+  assert.equal(dashB.body.data.roadmaps.completedTasks, 0);
+  assert.equal(dashB.body.data.mockInterviews.totalInterviews, 0);
+  assert.equal(dashB.body.data.mockInterviews.completedCount, 0);
+
+  // Clean up Phase 12 docs created at test end if needed
+  await MockInterviews.deleteMany({ _id: mockId });
 });

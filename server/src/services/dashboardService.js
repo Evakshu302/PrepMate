@@ -1,5 +1,16 @@
 import mongoose from 'mongoose';
-import { Activities, Bookmarks, Questions, Submissions, Topics, UserProgress } from '../models/index.js';
+import {
+  Activities,
+  Bookmarks,
+  MockInterviews,
+  Questions,
+  Roadmaps,
+  Submissions,
+  Topics,
+  UserProgress,
+} from '../models/index.js';
+import { getUserInterviewPerformance } from './mockInterviewService.js';
+import { getUserRoadmapOverview } from './roadmapService.js';
 import { buildPaginationMeta, parsePagination } from '../utils/pagination.js';
 
 const ACTIVITY_TYPES = new Set(['solved', 'bookmarked', 'roadmap-completed', 'mock-completed', 'badge-earned']);
@@ -49,25 +60,40 @@ async function enrichActivities(activities) {
     .filter((item) => item.referenceId && (item.type === 'solved' || item.type === 'bookmarked'))
     .map((item) => item.referenceId);
 
-  const questionsById = new Map();
-  if (refIds.length > 0) {
-    const questions = await Questions.find({ _id: { $in: refIds } })
-      .select('_id title slug difficulty')
-      .lean();
-    for (const q of questions) {
-      questionsById.set(q._id.toString(), q);
-    }
-  }
+  const roadmapRefIds = activities
+    .filter(
+      (item) =>
+        item.referenceId &&
+        item.type === 'roadmap-completed' &&
+        (!item.metadata?.title || !item.metadata?.slug),
+    )
+    .map((item) => item.referenceId);
+
+  const mockRefIds = activities
+    .filter((item) => item.referenceId && item.type === 'mock-completed' && !item.metadata?.title)
+    .map((item) => item.referenceId);
+
+  const [questions, roadmaps, mockInterviews] = await Promise.all([
+    refIds.length > 0 ? Questions.find({ _id: { $in: refIds } }).select('_id title slug difficulty').lean() : [],
+    roadmapRefIds.length > 0 ? Roadmaps.find({ _id: { $in: roadmapRefIds } }).select('_id title slug').lean() : [],
+    mockRefIds.length > 0 ? MockInterviews.find({ _id: { $in: mockRefIds } }).select('_id title').lean() : [],
+  ]);
+
+  const questionsById = new Map(questions.map((q) => [q._id.toString(), q]));
+  const roadmapsById = new Map(roadmaps.map((r) => [r._id.toString(), r]));
+  const mocksById = new Map(mockInterviews.map((m) => [m._id.toString(), m]));
 
   return activities.map((item) => {
     const refKey = item.referenceId ? item.referenceId.toString() : null;
     const linkedQuestion = refKey ? questionsById.get(refKey) : null;
+    const linkedRoadmap = refKey ? roadmapsById.get(refKey) : null;
+    const linkedMock = refKey ? mocksById.get(refKey) : null;
     return {
       id: item._id.toString(),
       type: item.type,
       referenceId: refKey,
-      title: item.metadata?.title || linkedQuestion?.title || null,
-      slug: item.metadata?.slug || linkedQuestion?.slug || null,
+      title: item.metadata?.title || linkedQuestion?.title || linkedRoadmap?.title || linkedMock?.title || null,
+      slug: item.metadata?.slug || linkedQuestion?.slug || linkedRoadmap?.slug || null,
       difficulty: linkedQuestion?.difficulty || item.metadata?.difficulty || null,
       metadata: item.metadata || null,
       createdAt: item.createdAt,
@@ -87,6 +113,9 @@ export async function getUserDashboard(user) {
     submissionsCount,
     recentActivitiesRaw,
     userActivityDates,
+    roadmapOverview,
+    interviewPerformance,
+    recentInterviews,
   ] = await Promise.all([
     Questions.aggregate([{ $match: { isActive: true } }, { $group: { _id: '$difficulty', count: { $sum: 1 } } }]),
     Questions.aggregate([{ $match: { isActive: true } }, { $group: { _id: '$topic', count: { $sum: 1 } } }]),
@@ -96,6 +125,13 @@ export async function getUserDashboard(user) {
     Submissions.countDocuments({ user: userId }),
     Activities.find({ user: userId }).sort({ createdAt: -1 }).limit(8).lean(),
     Activities.find({ user: userId }).select('createdAt').lean(),
+    getUserRoadmapOverview(user),
+    getUserInterviewPerformance(userId),
+    MockInterviews.find({ user: userId })
+      .sort({ scheduledAt: -1, createdAt: -1 })
+      .limit(3)
+      .select('_id title role status interviewType difficulty scheduledAt completedAt rating questions')
+      .lean(),
   ]);
 
   const solvedQuestionIds = [];
@@ -256,6 +292,30 @@ export async function getUserDashboard(user) {
     recommendations: {
       questions: recommendedQuestions,
       topics: recommendedTopics,
+    },
+    roadmaps: {
+      totalRoadmaps: roadmapOverview.totalRoadmaps,
+      completedRoadmaps: roadmapOverview.completedRoadmaps,
+      inProgressRoadmaps: roadmapOverview.inProgressRoadmaps,
+      totalTasks: roadmapOverview.totalTasks,
+      completedTasks: roadmapOverview.completedTasks,
+      overallPercentage: roadmapOverview.overallPercentage,
+      items: roadmapOverview.roadmaps.slice(0, 4),
+    },
+    mockInterviews: {
+      ...interviewPerformance,
+      recent: recentInterviews.map((doc) => ({
+        id: doc._id.toString(),
+        title: doc.title || 'Mock Interview Session',
+        role: doc.role || null,
+        interviewType: doc.interviewType || 'mixed',
+        difficulty: doc.difficulty || 'mixed',
+        status: doc.status,
+        scheduledAt: doc.scheduledAt || null,
+        completedAt: doc.completedAt || null,
+        rating: doc.rating ?? null,
+        questionCount: Array.isArray(doc.questions) ? doc.questions.length : 0,
+      })),
     },
   };
 }
