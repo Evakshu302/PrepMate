@@ -11,6 +11,7 @@ export { Companies } from './Companies.js';
 export { InterviewExperiences } from './InterviewExperiences.js';
 export { Roadmaps } from './Roadmaps.js';
 export { RoadmapTasks, ROADMAP_TASK_MODEL_MAP } from './RoadmapTasks.js';
+export { RoadmapProgress } from './RoadmapProgress.js';
 export { MockInterviews } from './MockInterviews.js';
 export { Activities } from './Activities.js';
 export { Notifications } from './Notifications.js';
