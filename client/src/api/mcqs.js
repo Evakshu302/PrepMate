@@ -7,12 +7,24 @@ export const mcqsApi = {
     return unwrap(await api.get('/mcqs', { params: cleanQueryParams(params) }));
   },
 
-  async getById(id) {
-    return unwrap(await api.get(`/mcqs/${encodeURIComponent(id)}`)).mcq;
+  async getById(id, params = {}) {
+    return unwrap(await api.get(`/mcqs/${encodeURIComponent(id)}`, { params: cleanQueryParams(params) })).mcq;
   },
 
   async checkAnswer(id, selectedOptionIndex) {
     return unwrap(await api.post(`/mcqs/${encodeURIComponent(id)}/check`, { selectedOptionIndex }));
+  },
+
+  async create(payload) {
+    return unwrap(await api.post('/mcqs', payload)).mcq;
+  },
+
+  async update(id, payload) {
+    return unwrap(await api.patch(`/mcqs/${encodeURIComponent(id)}`, payload)).mcq;
+  },
+
+  async remove(id) {
+    return unwrap(await api.delete(`/mcqs/${encodeURIComponent(id)}`));
   },
 };
 

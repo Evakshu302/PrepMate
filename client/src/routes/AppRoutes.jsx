@@ -23,10 +23,10 @@ const BookmarksPage = lazy(() => import('../pages/app/BookmarksPage'));
 const RoadmapsPage = lazy(() => import('../pages/app/RoadmapsPage'));
 const RoadmapDetailPage = lazy(() => import('../pages/app/RoadmapDetailPage'));
 const MockInterviewsPage = lazy(() => import('../pages/app/MockInterviewsPage'));
+const AdminPage = lazy(() => import('../pages/app/AdminPage'));
 const UiPreview = import.meta.env.DEV ? lazy(() => import('../pages/UiPreview')) : null;
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 
-const AdminPage = lazy(() => import('../pages/app/PlaceholderPages').then((m) => ({ default: m.AdminPage })));
 const CompaniesPage = lazy(() => import('../pages/app/PlaceholderPages').then((m) => ({ default: m.CompaniesPage })));
 const ProgressPage = lazy(() => import('../pages/app/PlaceholderPages').then((m) => ({ default: m.ProgressPage })));
 
