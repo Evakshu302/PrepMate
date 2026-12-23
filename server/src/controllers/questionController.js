@@ -11,7 +11,8 @@ export async function list(req, res, next) {
 
 export async function getBySlug(req, res, next) {
   try {
-    const question = await questionService.getQuestionBySlug(req.params.slug, req.user || null);
+    const includeTestCases = req.query.includeTestCases === 'true';
+    const question = await questionService.getQuestionBySlug(req.params.slug, req.user || null, includeTestCases);
     return res.json({ success: true, data: { question } });
   } catch (err) {
     return next(err);
