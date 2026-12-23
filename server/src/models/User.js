@@ -45,6 +45,10 @@ const userSchema = new mongoose.Schema(
       enum: ['student', 'admin'],
       default: 'student',
     },
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
     isEmailVerified: { type: Boolean, default: false },
     avatar: { type: String, trim: true, maxlength: [500, 'Avatar URL must be at most 500 characters'] },
     skills: { type: [String], default: [] },
@@ -72,6 +76,7 @@ const userSchema = new mongoose.Schema(
 );
 
 userSchema.index({ role: 1 });
+userSchema.index({ isActive: 1 });
 userSchema.index({ 'sessions.tokenHash': 1 });
 userSchema.index({ 'sessions.previousTokenHash': 1 });
 
@@ -98,6 +103,7 @@ userSchema.methods.toPublicJSON = function toPublicJSON() {
     name: this.name,
     email: this.email,
     role: this.role,
+    isActive: this.isActive !== false,
     isEmailVerified: this.isEmailVerified,
     avatar: this.avatar ?? null,
     skills: this.skills ?? [],

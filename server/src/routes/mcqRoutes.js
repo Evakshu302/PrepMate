@@ -66,6 +66,11 @@ function validateMcqFields(body, isCreate) {
     }
   }
 
+  if (body.isActive !== undefined) {
+    if (typeof body.isActive !== 'boolean') return { error: 'isActive must be a boolean' };
+    value.isActive = body.isActive;
+  }
+
   if (!isCreate && Object.keys(value).length === 0) {
     return { error: 'At least one MCQ field is required to update' };
   }

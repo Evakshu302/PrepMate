@@ -34,6 +34,18 @@ const interviewExperiencesSchema = new mongoose.Schema(
       required: [true, 'Status is required'],
       default: 'pending',
     },
+    moderationNote: {
+      type: String,
+      trim: true,
+      maxlength: [1000, 'Moderation note must be at most 1000 characters'],
+    },
+    moderatedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+    },
+    moderatedAt: {
+      type: Date,
+    },
     helpfulCount: {
       type: Number,
       default: 0,

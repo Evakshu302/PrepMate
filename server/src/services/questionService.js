@@ -32,8 +32,8 @@ function formatQuestionSummary(question, userStatus = null, isBookmarked = false
   };
 }
 
-function formatQuestionDetail(question, progressRecord = null, isBookmarked = false) {
-  return {
+function formatQuestionDetail(question, progressRecord = null, isBookmarked = false, { includeTestCases = false } = {}) {
+  const detail = {
     ...formatQuestionSummary(question, progressRecord?.status ?? null, isBookmarked),
     description: question.description,
     constraints: question.constraints || '',
@@ -52,6 +52,16 @@ function formatQuestionDetail(question, progressRecord = null, isBookmarked = fa
         }
       : null,
   };
+
+  if (includeTestCases) {
+    detail.testCases = (question.testCases || []).map((tc) => ({
+      input: tc.input,
+      expectedOutput: tc.expectedOutput,
+      isHidden: tc.isHidden !== false,
+    }));
+  }
+
+  return detail;
 }
 
 export async function listQuestions(query = {}, user = null) {
@@ -140,15 +150,23 @@ export async function listQuestions(query = {}, user = null) {
   };
 }
 
-export async function getQuestionBySlug(rawSlug, user = null) {
+export async function getQuestionBySlug(rawSlug, user = null, includeTestCasesQuery = false) {
   const slug = typeof rawSlug === 'string' ? rawSlug.trim().toLowerCase() : '';
+  const isAdmin = user?.role === 'admin';
   const filter = { slug };
-  if (user?.role !== 'admin') {
+  if (!isAdmin) {
     filter.isActive = true;
   }
 
-  // Never include testCases in any public or user-facing question read.
-  const question = await Questions.findOne(filter).populate('topic', 'name slug').select('-testCases').lean();
+  const includeTestCases = isAdmin && includeTestCasesQuery === true;
+  // Never include testCases in any public or non-admin question read.
+  const query = Questions.findOne(filter).populate('topic', 'name slug');
+  if (includeTestCases) {
+    query.select('+testCases');
+  } else {
+    query.select('-testCases');
+  }
+  const question = await query.lean();
   if (!question) throw ApiError.notFound('Question not found', 'QUESTION_NOT_FOUND');
 
   let progressRecord = null;
@@ -162,7 +180,7 @@ export async function getQuestionBySlug(rawSlug, user = null) {
     isBookmarked = Boolean(bm);
   }
 
-  return formatQuestionDetail(question, progressRecord, isBookmarked);
+  return formatQuestionDetail(question, progressRecord, isBookmarked, { includeTestCases });
 }
 
 export async function createQuestion(payload, adminUserId) {

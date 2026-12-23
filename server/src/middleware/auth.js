@@ -12,6 +12,9 @@ export async function protect(req, res, next) {
     const payload = verifyAccessToken(token);
     const user = await User.findById(payload.sub);
     if (!user) throw ApiError.unauthorized('User for this token no longer exists', 'USER_NOT_FOUND');
+    if (user.isActive === false) {
+      throw ApiError.forbidden('Your account has been deactivated', 'ACCOUNT_DEACTIVATED');
+    }
     if ((payload.tv ?? 0) !== (user.tokenVersion ?? 0)) {
       throw ApiError.unauthorized('Authentication token has been revoked', 'TOKEN_REVOKED');
     }
@@ -30,7 +33,7 @@ export async function optionalProtect(req, _res, next) {
     if (scheme !== 'Bearer' || !token) return next();
     const payload = verifyAccessToken(token);
     const user = await User.findById(payload.sub);
-    if (user && (payload.tv ?? 0) === (user.tokenVersion ?? 0)) {
+    if (user && user.isActive !== false && (payload.tv ?? 0) === (user.tokenVersion ?? 0)) {
       req.user = user;
       req.tokenPayload = payload;
     }

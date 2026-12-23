@@ -19,4 +19,16 @@ export const topicsApi = {
   async getBySlug(slug) {
     return unwrap(await api.get(`/topics/${encodeURIComponent(slug)}`)).topic;
   },
+
+  async create(payload) {
+    return unwrap(await api.post('/topics', payload)).topic;
+  },
+
+  async update(id, payload) {
+    return unwrap(await api.patch(`/topics/${encodeURIComponent(id)}`, payload)).topic;
+  },
+
+  async remove(id) {
+    return unwrap(await api.delete(`/topics/${encodeURIComponent(id)}`));
+  },
 };

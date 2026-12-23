@@ -58,6 +58,9 @@ export async function loginUser({ email, password }, meta = {}) {
   const cleanEmail = normalizeEmail(email);
   const user = await User.findOne({ email: cleanEmail }).select('+passwordHash +sessions');
   if (!user) throw ApiError.unauthorized('Invalid email or password', 'INVALID_CREDENTIALS');
+  if (user.isActive === false) {
+    throw ApiError.forbidden('Your account has been deactivated. Contact an administrator.', 'ACCOUNT_DEACTIVATED');
+  }
 
   const matches = await user.comparePassword(typeof password === 'string' ? password : '');
   if (!matches) throw ApiError.unauthorized('Invalid email or password', 'INVALID_CREDENTIALS');
@@ -114,6 +117,11 @@ export async function refreshTokens(refreshToken, meta = {}) {
   if (sessionIndex === -1) {
     throw ApiError.unauthorized('Invalid refresh token', 'INVALID_REFRESH_TOKEN');
   }
+  if (user.isActive === false) {
+    user.sessions = [];
+    await user.save();
+    throw ApiError.forbidden('Your account has been deactivated. Contact an administrator.', 'ACCOUNT_DEACTIVATED');
+  }
 
   const now = new Date();
   const session = user.sessions[sessionIndex];
@@ -166,6 +174,9 @@ export async function resetPassword(rawToken, newPassword, meta = {}) {
     passwordResetExpiresAt: { $gt: new Date() },
   }).select('+passwordHash +passwordResetTokenHash +sessions');
   if (!user) throw ApiError.badRequest('This password reset link is invalid or has expired', 'INVALID_RESET_TOKEN');
+  if (user.isActive === false) {
+    throw ApiError.forbidden('Your account has been deactivated. Contact an administrator.', 'ACCOUNT_DEACTIVATED');
+  }
 
   await user.setPassword(newPassword);
   user.passwordResetTokenHash = undefined;

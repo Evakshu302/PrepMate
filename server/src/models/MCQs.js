@@ -44,6 +44,10 @@ const mcqsSchema = new mongoose.Schema(
       type: String,
       enum: ['easy', 'medium', 'hard'],
     },
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
   },
   { timestamps: true },
 );
@@ -51,6 +55,7 @@ const mcqsSchema = new mongoose.Schema(
 mcqsSchema.index({ subject: 1 });
 mcqsSchema.index({ subject: 1, topic: 1 });
 mcqsSchema.index({ difficulty: 1 });
+mcqsSchema.index({ isActive: 1 });
 
 export const MCQs = mongoose.models.MCQs || mongoose.model('MCQs', mcqsSchema);
 export default MCQs;

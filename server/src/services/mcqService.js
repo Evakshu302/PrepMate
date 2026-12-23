@@ -26,6 +26,7 @@ function formatMcq(mcq, { includeAnswer = false } = {}) {
     question: mcq.question,
     options: mcq.options || [],
     difficulty: mcq.difficulty || null,
+    isActive: mcq.isActive !== false,
     createdAt: mcq.createdAt,
     updatedAt: mcq.updatedAt,
   };
@@ -69,6 +70,10 @@ export async function listMcqs(query = {}, user = null) {
   });
 
   const filter = {};
+  const includeInactive = user?.role === 'admin' && query.includeInactive === 'true';
+  if (!includeInactive) {
+    filter.isActive = { $ne: false };
+  }
 
   if (typeof query.subject === 'string' && query.subject.trim()) {
     const { doc } = await resolveSubjectFilter(query.subject.trim());
@@ -129,7 +134,12 @@ export async function getMcqById(id, user = null, includeAnswersQuery = false) {
   const includeAnswer = user?.role === 'admin' && includeAnswersQuery;
   const selectFields = includeAnswer ? '' : '-correctOptionIndex -explanation';
 
-  const mcq = await MCQs.findById(id)
+  const filter = { _id: id };
+  if (user?.role !== 'admin') {
+    filter.isActive = { $ne: false };
+  }
+
+  const mcq = await MCQs.findOne(filter)
     .populate('subject', 'name slug')
     .populate('topic', 'name slug')
     .select(selectFields)
@@ -196,7 +206,7 @@ export async function updateMcq(id, updates) {
     }
   }
 
-  const assignable = ['question', 'options', 'correctOptionIndex', 'explanation', 'difficulty'];
+  const assignable = ['question', 'options', 'correctOptionIndex', 'explanation', 'difficulty', 'isActive'];
   for (const field of assignable) {
     if (updates[field] !== undefined) mcq[field] = updates[field];
   }
